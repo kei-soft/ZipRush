@@ -1,0 +1,19 @@
+<Window x:Class="ZipRush.ProgressWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ZipRush" Width="480" Height="240" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" ShowInTaskbar="True" Background="#F4F5FA">
+    <Border Margin="16" Background="White" CornerRadius="14" BorderBrush="#E3E5F0" BorderThickness="1" Padding="24,18">
+        <StackPanel VerticalAlignment="Center">
+            <TextBlock x:Name="Heading" FontSize="17" FontWeight="SemiBold" Foreground="#1B1F3B"/>
+            <TextBlock x:Name="Sub" Foreground="#7A7F9A" FontSize="12.5" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+            <ProgressBar x:Name="Bar" Height="10" Margin="0,18,0,8" Minimum="0" Maximum="100"
+                         Foreground="{StaticResource Accent}"/>
+            <Grid>
+                <TextBlock x:Name="Pct" Text="0%" Foreground="#1B1F3B" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock x:Name="Elapsed" HorizontalAlignment="Right" Foreground="#7A7F9A" VerticalAlignment="Center"/>
+            </Grid>
+            <Button x:Name="CancelBtn" Content="취소" HorizontalAlignment="Right" Width="84" Margin="0,12,0,0" Click="OnCancel"/>
+        </StackPanel>
+    </Border>
+</Window>

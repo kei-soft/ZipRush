@@ -1,0 +1,14 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <!-- .msi 파일의 탐색기 아이콘은 Windows가 확장자로 정해서 바꿀 수 없다.
+       그래서 같은 설치 내용을 ZipRush 아이콘이 박힌 setup.exe로 한 번 더 감싼다. -->
+  <Bundle Name="ZipRush" Version="$(Version)" Manufacturer="ZipRush"
+          UpgradeCode="B7D3E1A4-5C29-4F68-8A0D-2E9F61C37B5A" IconSourceFile="..\src\app.ico" Compressed="yes">
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" LicenseUrl="" LogoFile="logo.png"
+                                              ShowVersion="yes" SuppressOptionsUI="yes" />
+    </BootstrapperApplication>
+    <Chain>
+      <MsiPackage SourceFile="ZipRush-Setup.msi" />
+    </Chain>
+  </Bundle>
+</Wix>

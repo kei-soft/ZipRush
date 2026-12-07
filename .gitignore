@@ -1,0 +1,17 @@
+# 빌드 결과
+bin/
+obj/
+.vs/
+*.user
+
+# 설치 파일 빌드 산출물과 도구 (build.ps1이 다시 만들거나 내려받는다)
+installer/staging/
+installer/.tools/
+installer/*.msi
+installer/*.exe
+installer/*.wixpdb
+*.part
+
+# 사이트(keisoft.kr/ziprush)에 따로 올리는 소개 페이지
+ZipRush-intro.html
+index.html

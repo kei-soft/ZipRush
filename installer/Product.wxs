@@ -1,0 +1,142 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <!-- 현재 사용자 전용 설치(관리자 권한 불필요). 설치된 앱 목록(제어판)에 등록되어 거기서 제거할 수 있다.
+       UpgradeCode가 이전 이름(FastZip)과 같아서 이 설치 파일을 실행하면 이전 버전이 자동으로 교체된다. -->
+  <Package Name="ZipRush" Manufacturer="ZipRush" Version="$(Version)" Language="1042" Codepage="949"
+           UpgradeCode="6F1B4A52-8C3D-4E7A-9B21-5D0E7C3A8F14" Scope="perUser">
+    <SummaryInformation Description="ZipRush - 멀티스레드 zip 압축 프로그램" />
+    <MajorUpgrade DowngradeErrorMessage="더 최신 버전의 ZipRush가 이미 설치되어 있습니다." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon" SourceFile="..\src\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+
+    <!-- 설치 중 기능 선택 화면: 우클릭 메뉴, zip 연결을 켜고 끌 수 있다 -->
+    <ui:WixUI Id="WixUI_FeatureTree" />
+    <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
+
+    <!-- 마지막 화면 체크박스: Windows는 프로그램이 스스로 기본 앱이 되는 걸 막으므로,
+         설정 > 기본 앱 > ZipRush 화면을 열어 .zip을 한 번 고르게 한다 -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Windows 설정을 열어 .zip 기본 앱을 ZipRush로 선택하기" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <CustomAction Id="OpenDefaultApps" FileRef="ZipRushExe" ExeCommand="setdefault" Execute="immediate" Impersonate="yes" Return="asyncNoWait" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="OpenDefaultApps"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDir" Name="Programs">
+        <Directory Id="INSTALLDIR" Name="ZipRush" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="ZipRush 프로그램" Description="프로그램 본체와 시작 메뉴 바로가기" Level="1" AllowAbsent="no" Display="expand">
+      <ComponentRef Id="AppExe" />
+      <ComponentRef Id="StartMenu" />
+      <Feature Id="Menu" Title="탐색기 우클릭 메뉴" Description="파일·폴더 우클릭으로 압축하고, zip 파일 우클릭으로 풀기" Level="1">
+        <ComponentRef Id="ContextMenu" />
+      </Feature>
+      <Feature Id="Assoc" Title="zip / zst 파일을 ZipRush로 열기" Description="zip, zst 파일을 더블클릭하면 ZipRush로 엽니다." Level="1">
+        <ComponentRef Id="Assoc" />
+      </Feature>
+    </Feature>
+
+    <Component Id="AppExe" Directory="INSTALLDIR" Guid="8B2F4D6E-1A53-4C97-B0E8-6D9A3F71C254">
+      <File Id="ZipRushExe" Source="staging\ZipRush.exe" />
+      <RemoveFolder Id="RemoveInstallDir" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\ZipRush" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Component Id="StartMenu" Directory="ProgramMenuFolder">
+      <Shortcut Id="StartMenuShortcut" Name="ZipRush" Target="[INSTALLDIR]ZipRush.exe"
+                WorkingDirectory="INSTALLDIR" Description="ZipRush 압축 프로그램" />
+      <RegistryValue Root="HKCU" Key="Software\ZipRush" Name="shortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <!-- 우클릭 메뉴: 파일/폴더 → 압축(zip), 압축 설정, zip/zst → 여기에 풀기·열기 -->
+    <Component Id="ContextMenu" Directory="INSTALLDIR">
+      <RegistryKey Root="HKCU" Key="Software\Classes\*\shell\ziprush">
+        <RegistryValue Type="string" Value="ZipRush로 압축 (zip)" />
+        <RegistryValue Name="Icon" Type="string" Value="[INSTALLDIR]ZipRush.exe" />
+        <RegistryKey Key="command"><RegistryValue Type="string" Value="&quot;[INSTALLDIR]ZipRush.exe&quot; c &quot;%1&quot;" /></RegistryKey>
+      </RegistryKey>
+      <RegistryKey Root="HKCU" Key="Software\Classes\Directory\shell\ziprush">
+        <RegistryValue Type="string" Value="ZipRush로 압축 (zip)" />
+        <RegistryValue Name="Icon" Type="string" Value="[INSTALLDIR]ZipRush.exe" />
+        <RegistryKey Key="command"><RegistryValue Type="string" Value="&quot;[INSTALLDIR]ZipRush.exe&quot; c &quot;%1&quot;" /></RegistryKey>
+      </RegistryKey>
+      <RegistryKey Root="HKCU" Key="Software\Classes\*\shell\ziprush_d">
+        <RegistryValue Type="string" Value="ZipRush로 압축 설정..." />
+        <RegistryValue Name="Icon" Type="string" Value="[INSTALLDIR]ZipRush.exe" />
+        <RegistryKey Key="command"><RegistryValue Type="string" Value="&quot;[INSTALLDIR]ZipRush.exe&quot; cd &quot;%1&quot;" /></RegistryKey>
+      </RegistryKey>
+      <RegistryKey Root="HKCU" Key="Software\Classes\Directory\shell\ziprush_d">
+        <RegistryValue Type="string" Value="ZipRush로 압축 설정..." />
+        <RegistryValue Name="Icon" Type="string" Value="[INSTALLDIR]ZipRush.exe" />
+        <RegistryKey Key="command"><RegistryValue Type="string" Value="&quot;[INSTALLDIR]ZipRush.exe&quot; cd &quot;%1&quot;" /></RegistryKey>
+      </RegistryKey>
+      <!-- 키 이름의 알파벳 순서가 메뉴 순서: 열기 → 압축파일 이름 폴더에 풀기 → 여기에 풀기 -->
+      <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.zip\shell\ziprush_1open">
+        <RegistryValue Type="string" Value="ZipRush로 열기" />
+        <RegistryValue Name="Icon" Type="string" Value="[INSTALLDIR]ZipRush.exe" />
+        <RegistryKey Key="command"><RegistryValue Type="string" Value="&quot;[INSTALLDIR]ZipRush.exe&quot; open &quot;%1&quot;" /></RegistryKey>
+      </RegistryKey>
+      <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.zst\shell\ziprush_1open">
+        <RegistryValue Type="string" Value="ZipRush로 열기" />
+        <RegistryValue Name="Icon" Type="string" Value="[INSTALLDIR]ZipRush.exe" />
+        <RegistryKey Key="command"><RegistryValue Type="string" Value="&quot;[INSTALLDIR]ZipRush.exe&quot; open &quot;%1&quot;" /></RegistryKey>
+      </RegistryKey>
+      <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.zip\shell\ziprush_2folder">
+        <RegistryValue Type="string" Value="ZipRush로 압축파일 이름 폴더에 풀기" />
+        <RegistryValue Name="Icon" Type="string" Value="[INSTALLDIR]ZipRush.exe" />
+        <RegistryKey Key="command"><RegistryValue Type="string" Value="&quot;[INSTALLDIR]ZipRush.exe&quot; x &quot;%1&quot;" /></RegistryKey>
+      </RegistryKey>
+      <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.zst\shell\ziprush_2folder">
+        <RegistryValue Type="string" Value="ZipRush로 압축파일 이름 폴더에 풀기" />
+        <RegistryValue Name="Icon" Type="string" Value="[INSTALLDIR]ZipRush.exe" />
+        <RegistryKey Key="command"><RegistryValue Type="string" Value="&quot;[INSTALLDIR]ZipRush.exe&quot; x &quot;%1&quot;" /></RegistryKey>
+      </RegistryKey>
+      <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.zip\shell\ziprush_3here">
+        <RegistryValue Type="string" Value="ZipRush로 여기에 풀기" />
+        <RegistryValue Name="Icon" Type="string" Value="[INSTALLDIR]ZipRush.exe" />
+        <RegistryKey Key="command"><RegistryValue Type="string" Value="&quot;[INSTALLDIR]ZipRush.exe&quot; xh &quot;%1&quot;" /></RegistryKey>
+      </RegistryKey>
+      <RegistryKey Root="HKCU" Key="Software\Classes\SystemFileAssociations\.zst\shell\ziprush_3here">
+        <RegistryValue Type="string" Value="ZipRush로 여기에 풀기" />
+        <RegistryValue Name="Icon" Type="string" Value="[INSTALLDIR]ZipRush.exe" />
+        <RegistryKey Key="command"><RegistryValue Type="string" Value="&quot;[INSTALLDIR]ZipRush.exe&quot; xh &quot;%1&quot;" /></RegistryKey>
+      </RegistryKey>
+      <RegistryValue Root="HKCU" Key="Software\ZipRush" Name="contextMenu" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <!-- zip / zst 연결: 확장자 → ProgId 연결 + '기본 앱' 목록(Capabilities)에 등록.
+         이미 사용자가 다른 프로그램을 기본 앱으로 골라 두었다면 Windows가 그 선택을 우선하므로
+         설정 > 앱 > 기본 앱에서 ZipRush를 한 번 고르면 된다. -->
+    <Component Id="Assoc" Directory="INSTALLDIR">
+      <RegistryKey Root="HKCU" Key="Software\Classes\.zip">
+        <RegistryValue Type="string" Value="ZipRush.Archive" />
+        <RegistryKey Key="OpenWithProgids"><RegistryValue Name="ZipRush.Archive" Type="string" Value="" /></RegistryKey>
+      </RegistryKey>
+      <RegistryKey Root="HKCU" Key="Software\Classes\.zst">
+        <RegistryValue Type="string" Value="ZipRush.Archive" />
+        <RegistryKey Key="OpenWithProgids"><RegistryValue Name="ZipRush.Archive" Type="string" Value="" /></RegistryKey>
+      </RegistryKey>
+      <RegistryKey Root="HKCU" Key="Software\Classes\ZipRush.Archive">
+        <RegistryValue Type="string" Value="ZipRush 압축 파일" />
+        <RegistryKey Key="DefaultIcon"><RegistryValue Type="string" Value="[INSTALLDIR]ZipRush.exe,0" /></RegistryKey>
+        <RegistryKey Key="shell\open\command"><RegistryValue Type="string" Value="&quot;[INSTALLDIR]ZipRush.exe&quot; &quot;%1&quot;" /></RegistryKey>
+      </RegistryKey>
+      <RegistryKey Root="HKCU" Key="Software\ZipRush\Capabilities">
+        <RegistryValue Name="ApplicationName" Type="string" Value="ZipRush" />
+        <RegistryValue Name="ApplicationDescription" Type="string" Value="멀티스레드 zip 압축 프로그램" />
+        <RegistryKey Key="FileAssociations">
+          <RegistryValue Name=".zip" Type="string" Value="ZipRush.Archive" />
+          <RegistryValue Name=".zst" Type="string" Value="ZipRush.Archive" />
+        </RegistryKey>
+      </RegistryKey>
+      <RegistryValue Root="HKCU" Key="Software\RegisteredApplications" Name="ZipRush" Type="string" Value="Software\ZipRush\Capabilities" />
+      <RegistryValue Root="HKCU" Key="Software\ZipRush" Name="assoc" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Package>
+</Wix>
